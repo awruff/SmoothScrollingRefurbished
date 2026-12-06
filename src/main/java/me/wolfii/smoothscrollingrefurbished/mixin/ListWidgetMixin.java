@@ -103,11 +103,11 @@ public abstract class ListWidgetMixin {
         double diff = this.scrollAmount - this.scrollBefore;
         this.scrollAmount = this.scrollBefore;
 
-        diff = Math.signum(diff) * Math.min(Math.abs(diff), 10);
-        diff *= SmoothScrollingConfig.scrollStrength;
-        if (Math.signum(diff) != Math.signum(this.scrollStartVelocity)) diff *= 2.5d;
-        this.animationTimer *= 0.5;
-        this.scrollStartVelocity = ScrollMath.scrollbarVelocity(this.animationTimer, this.scrollStartVelocity) + diff;
+        // Vanilla moves half a row per notch; at the default strength of 0.5 a notch travels one full row.
+        double distance = Math.abs(diff) * 4 * SmoothScrollingConfig.scrollStrength;
+        double velocity = ScrollMath.scrollbarVelocity(this.animationTimer, this.scrollStartVelocity);
+        if (Math.signum(velocity) == Math.signum(diff)) distance += ScrollMath.remainingDistance(velocity);
+        this.scrollStartVelocity = Math.signum(diff) * ScrollMath.velocityForDistance(distance);
         this.animationTimer = 0;
     }
 }
